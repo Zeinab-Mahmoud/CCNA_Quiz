@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>كويز CCNA - IP Routing, EIGRP & OSPF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- ========== شاشة البداية ========== -->
+    <section id="screen-start" class="screen">
+      <header class="hero">
+        <h1>كويز CCNA</h1>
+        <p class="hero-sub">IP Routing &amp; RIP &nbsp;|&nbsp; EIGRP &amp; OSPF</p>
+      </header>
+
+      <p class="lead">
+        اختار إجابتك وهتعرف صح ولا غلط على طول، مع شرح السؤال وليه الإجابة دي هي الصح.
+        في الآخر هتشوف النتيجة وتقدر تعيد الكويز أو تحل الأسئلة اللي غلطت فيها بس.
+      </p>
+
+      <fieldset class="group">
+        <legend>اختار الفصل</legend>
+        <label class="choice"><input type="radio" name="chapter" value="all" checked>
+          <span>كل الأسئلة <b id="count-all"></b></span></label>
+        <label class="choice"><input type="radio" name="chapter" value="1">
+          <span>الفصل الأول: IP Routing &amp; RIP <b id="count-1"></b></span></label>
+        <label class="choice"><input type="radio" name="chapter" value="2">
+          <span>الفصل الثاني: EIGRP &amp; OSPF <b id="count-2"></b></span></label>
+      </fieldset>
+
+      <label class="toggle">
+        <input type="checkbox" id="opt-shuffle">
+        <span>ترتيب عشوائي للأسئلة</span>
+      </label>
+
+      <button id="btn-start" class="btn primary">ابدأ الكويز</button>
+    </section>
+
+    <!-- ========== شاشة الأسئلة ========== -->
+    <section id="screen-quiz" class="screen" hidden>
+      <div class="topbar">
+        <span id="mode-label" class="mode-label"></span>
+        <span id="progress-text" class="progress-text"></span>
+      </div>
+      <div id="segments" class="segments" aria-hidden="true"></div>
+
+      <article class="card">
+        <div class="meta">
+          <span id="q-chapter" class="tag"></span>
+          <span id="q-hint" class="tag tag-hint"></span>
+        </div>
+        <h2 id="q-text" class="q-text" dir="ltr"></h2>
+        <p id="q-figure" class="figure" hidden></p>
+        <pre id="q-code" class="code" dir="ltr" hidden></pre>
+
+        <ul id="options" class="options" dir="ltr"></ul>
+
+        <div id="feedback" class="feedback" hidden role="status" aria-live="polite">
+          <p id="fb-verdict" class="fb-verdict"></p>
+          <p id="fb-correct" class="fb-correct" hidden></p>
+          <h3>معنى السؤال</h3>
+          <p id="fb-question"></p>
+          <h3>ليه دي الإجابة؟</h3>
+          <p id="fb-explain"></p>
+        </div>
+      </article>
+
+      <div class="nav">
+        <button id="btn-prev" class="btn" hidden>السؤال السابق</button>
+        <button id="btn-next" class="btn primary" hidden>السؤال التالي</button>
+      </div>
+    </section>
+
+    <!-- ========== شاشة النتيجة ========== -->
+    <section id="screen-result" class="screen" hidden>
+      <header class="result-head">
+        <p id="result-kicker" class="result-kicker"></p>
+        <p class="score"><span id="score-num"></span><span class="score-of" id="score-of"></span></p>
+        <p id="score-percent" class="score-percent"></p>
+      </header>
+
+      <p id="result-msg" class="lead"></p>
+      <p id="result-first" class="note" hidden></p>
+
+      <div id="wrong-box" class="wrong-box" hidden>
+        <h3 id="wrong-title"></h3>
+        <ul id="wrong-list"></ul>
+      </div>
+
+      <div class="actions">
+        <button id="btn-retry-wrong" class="btn primary" hidden></button>
+        <button id="btn-restart" class="btn">إعادة الكويز كله من الأول</button>
+        <button id="btn-home" class="btn ghost">الرئيسية</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
