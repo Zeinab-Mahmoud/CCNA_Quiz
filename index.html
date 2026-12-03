@@ -1,154 +1,553 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>كويز CCNA - IP Routing, EIGRP & OSPF</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="app">
+/* =========================================================
+   CCNA Quiz - style.css
+   ========================================================= */
 
-    <!-- ========== شاشة البداية ========== -->
-    <section id="screen-start" class="screen">
-      <header class="hero">
-        <h1>كويز CCNA</h1>
-        <p class="hero-sub">IP Routing &amp; RIP &nbsp;|&nbsp; EIGRP &amp; OSPF</p>
-      </header>
+:root {
+  --bg: #eef3f6;
+  --surface: #ffffff;
+  --surface-2: #f4f8fa;
+  --ink: #12202b;
+  --ink-soft: #52646f;
+  --line: #d4dfe6;
+  --accent: #0b6e79;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcf0f2;
+  --ok: #1b7f4b;
+  --ok-soft: #dff3e8;
+  --bad: #b83232;
+  --bad-soft: #fbe4e4;
+  --warn-soft: #fff4d6;
+  --code-bg: #0f1d27;
+  --code-ink: #cfe6ee;
+  --radius: 12px;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, Menlo, monospace;
+}
 
-      <p class="lead">
-        اختار إجابتك وهتعرف صح ولا غلط على طول، مع شرح السؤال وليه الإجابة دي هي الصح.
-        في الآخر هتشوف النتيجة وتقدر تعيد الكويز أو تحل الأسئلة اللي غلطت فيها بس.
-      </p>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c161d;
+    --surface: #15232d;
+    --surface-2: #1b2d39;
+    --ink: #e6eff4;
+    --ink-soft: #9db1bd;
+    --line: #2a3f4d;
+    --accent: #3fb6c2;
+    --accent-ink: #06222a;
+    --accent-soft: #15383f;
+    --ok: #4fc58a;
+    --ok-soft: #14382a;
+    --bad: #f07a7a;
+    --bad-soft: #43201f;
+    --warn-soft: #3a3118;
+    --code-bg: #081117;
+    --code-ink: #bfe3ec;
+  }
+}
 
-      <fieldset class="group">
-        <legend>اختار الفصل</legend>
-        <label class="choice"><input type="radio" name="chapter" value="all" checked>
-          <span>كل الأسئلة <b id="count-all"></b></span></label>
-        <label class="choice"><input type="radio" name="chapter" value="1">
-          <span>الفصل الأول: IP Routing &amp; RIP <b id="count-1"></b></span></label>
-        <label class="choice"><input type="radio" name="chapter" value="2">
-          <span>الفصل الثاني: EIGRP &amp; OSPF <b id="count-2"></b></span></label>
-      </fieldset>
+* { box-sizing: border-box; }
 
-      <label class="toggle">
-        <input type="checkbox" id="opt-shuffle">
-        <span>ترتيب عشوائي للأسئلة</span>
-      </label>
+html { -webkit-text-size-adjust: 100%; }
 
-      <button id="btn-start" class="btn primary">ابدأ الكويز</button>
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+}
 
-      <!-- ===== وضع التوصيل (Short Answer) ===== -->
-      <fieldset class="group match-start">
-        <legend>وضع جديد: توصيل الشورت أنسر</legend>
-        <p class="match-intro">الأسئلة متنمرة والإجابات متلخبطة بحروف. اختاري رقم السؤال وبعدين حرف الإجابة اللي تفتكريها، وهتعرفي صح ولا غلط على طول.</p>
-        <label class="choice"><input type="radio" name="m-chapter" value="1" checked>
-          <span>الفصل الأول: IP Routing &amp; RIP <b>(16)</b></span></label>
-        <label class="choice"><input type="radio" name="m-chapter" value="2">
-          <span>الفصل الثاني: EIGRP &amp; OSPF <b>(10)</b></span></label>
-        <button id="btn-match-start" class="btn primary">ابدأ وضع التوصيل</button>
-      </fieldset>
-    </section>
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
 
-    <!-- ========== شاشة الأسئلة ========== -->
-    <section id="screen-quiz" class="screen" hidden>
-      <div class="topbar">
-        <span id="mode-label" class="mode-label"></span>
-        <span id="progress-text" class="progress-text"></span>
-      </div>
-      <div id="segments" class="segments" aria-hidden="true"></div>
+[hidden] { display: none !important; }
 
-      <article class="card">
-        <div class="meta">
-          <span id="q-chapter" class="tag"></span>
-          <span id="q-hint" class="tag tag-hint"></span>
-        </div>
-        <h2 id="q-text" class="q-text" dir="ltr"></h2>
-        <p id="q-figure" class="figure" hidden></p>
-        <pre id="q-code" class="code" dir="ltr" hidden></pre>
+h1, h2, h3, p { margin: 0; }
 
-        <ul id="options" class="options" dir="ltr"></ul>
+/* ---------- Start screen ---------- */
+.hero { padding: 28px 0 8px; }
 
-        <div id="feedback" class="feedback" hidden role="status" aria-live="polite">
-          <p id="fb-verdict" class="fb-verdict"></p>
-          <p id="fb-correct" class="fb-correct" hidden></p>
-          <h3>معنى السؤال</h3>
-          <p id="fb-question"></p>
-          <h3>ليه دي الإجابة؟</h3>
-          <p id="fb-explain"></p>
-        </div>
-      </article>
+.hero h1 {
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
 
-      <div class="nav">
-        <button id="btn-prev" class="btn" hidden>السؤال السابق</button>
-        <button id="btn-next" class="btn primary" hidden>السؤال التالي</button>
-      </div>
-    </section>
+.hero-sub {
+  margin-top: 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 1rem;
+  direction: ltr;
+  text-align: right;
+}
 
-    <!-- ========== شاشة النتيجة ========== -->
-    <section id="screen-result" class="screen" hidden>
-      <header class="result-head">
-        <p id="result-kicker" class="result-kicker"></p>
-        <p class="score"><span id="score-num"></span><span class="score-of" id="score-of"></span></p>
-        <p id="score-percent" class="score-percent"></p>
-      </header>
+.lead {
+  margin: 20px 0;
+  color: var(--ink-soft);
+  max-width: 60ch;
+}
 
-      <p id="result-msg" class="lead"></p>
-      <p id="result-first" class="note" hidden></p>
+.group {
+  margin: 0 0 16px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 
-      <div id="wrong-box" class="wrong-box" hidden>
-        <h3 id="wrong-title"></h3>
-        <ul id="wrong-list"></ul>
-      </div>
+.group legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
 
-      <div class="actions">
-        <button id="btn-retry-wrong" class="btn primary" hidden></button>
-        <button id="btn-restart" class="btn">إعادة الكويز كله من الأول</button>
-        <button id="btn-home" class="btn ghost">الرئيسية</button>
-      </div>
-    </section>
+.choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 4px;
+  cursor: pointer;
+}
 
-    <!-- ========== شاشة التوصيل ========== -->
-    <section id="screen-match" class="screen" hidden>
-      <div class="topbar">
-        <span id="m-title" class="mode-label"></span>
-        <span id="m-progress" class="progress-text"></span>
-      </div>
-      <div class="m-scorebar">
-        <span>الاسكور: <b id="m-correct">0</b> صح</span>
-        <span>المحاولات: <b id="m-attempts">0</b></span>
-        <span>الغلط: <b id="m-wrong">0</b></span>
-      </div>
+.choice b {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: .9em;
+}
 
-      <div id="m-status" class="m-status" role="status" aria-live="polite">اختاري رقم سؤال من القايمة.</div>
+.choice input,
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
 
-      <div class="m-grid" dir="ltr">
-        <div>
-          <h3 class="m-col-title">Questions</h3>
-          <ul id="m-questions" class="m-list"></ul>
-        </div>
-        <div>
-          <h3 class="m-col-title">Answers</h3>
-          <ul id="m-answers" class="m-list"></ul>
-        </div>
-      </div>
+.toggle {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 24px;
+  cursor: pointer;
+}
 
-      <div id="m-done" class="note" hidden></div>
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
 
-      <div class="actions m-actions">
-        <button id="m-restart" class="btn primary">إعادة من الأول (ترتيب جديد)</button>
-        <button id="m-home" class="btn ghost">الرئيسية</button>
-      </div>
-    </section>
+.btn:hover { border-color: var(--accent); }
 
-  </main>
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
 
-  <script src="questions.js"></script>
-  <script src="matching-data.js"></script>
-  <script src="matching.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+.btn.primary:hover { filter: brightness(1.08); }
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.btn:focus-visible,
+.option:focus-visible,
+.choice input:focus-visible,
+.toggle input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.nav { display: flex; gap: 10px; margin-top: 20px; }
+.nav .btn { flex: 1; }
+#btn-prev { flex: 0 1 40%; }
+
+/* ---------- Quiz top bar + progress strip ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mode-label { color: var(--accent); font-weight: 600; }
+.progress-text { color: var(--ink-soft); font-size: .95rem; }
+
+/* one segment per question: pending / current / correct / wrong */
+.segments {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 18px;
+  direction: rtl;
+}
+
+.seg {
+  flex: 1 1 0;
+  min-width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.seg.current { background: var(--accent); }
+.seg.correct { background: var(--ok); }
+.seg.wrong   { background: var(--bad); }
+
+/* ---------- Question card ---------- */
+.card {
+  padding: 22px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+.tag {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: .85rem;
+}
+
+.tag-hint {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.q-text {
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: left;
+  white-space: pre-line;
+}
+
+.figure {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--warn-soft);
+  border-radius: 8px;
+  font-size: .95rem;
+}
+
+.code {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: .85rem;
+  line-height: 1.6;
+  text-align: left;
+  overflow-x: auto;
+}
+
+/* ---------- Options ---------- */
+.options {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.option:hover:not(:disabled) { border-color: var(--accent); }
+
+.option .key {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: .9rem;
+}
+
+.option .txt {
+  flex: 1;
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: .9rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.option .badge {
+  flex: none;
+  align-self: center;
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.option.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option.selected .key {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.option:disabled { cursor: default; }
+
+.option.correct {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.option.correct .key { background: var(--ok); border-color: var(--ok); color: #fff; }
+.option.correct .badge { color: var(--ok); }
+
+.option.wrong {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+.option.wrong .key { background: var(--bad); border-color: var(--bad); color: #fff; }
+.option.wrong .badge { color: var(--bad); }
+
+.option.missed {
+  border-style: dashed;
+  border-color: var(--ok);
+}
+.option.missed .badge { color: var(--ok); }
+
+.option.faded { opacity: .6; }
+
+/* ---------- Feedback ---------- */
+.feedback {
+  margin-top: 20px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border-inline-start: 5px solid var(--line);
+}
+
+.feedback.is-correct { border-inline-start-color: var(--ok); }
+.feedback.is-wrong   { border-inline-start-color: var(--bad); }
+
+.fb-verdict { font-size: 1.15rem; font-weight: 700; }
+.is-correct .fb-verdict { color: var(--ok); }
+.is-wrong .fb-verdict   { color: var(--bad); }
+
+.fb-correct { margin-top: 4px; font-weight: 600; }
+.fb-correct bdi { font-family: var(--mono); }
+
+.feedback h3 {
+  margin-top: 14px;
+  font-size: .95rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.feedback p + p { margin-top: 0; }
+#fb-question, #fb-explain { margin-top: 2px; }
+
+.feedback code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--mono);
+  font-size: .85em;
+  direction: ltr;
+  unicode-bidi: embed;
+  overflow-wrap: anywhere;
+}
+
+.feedback small { color: var(--ink-soft); display: block; margin-top: 8px; }
+
+/* ---------- Result ---------- */
+.result-head { padding: 24px 0 4px; }
+
+.result-kicker { color: var(--accent); font-weight: 600; }
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: clamp(3.4rem, 14vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-family: var(--mono);
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+.score-of {
+  font-size: .4em;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.score-percent { color: var(--ink-soft); }
+
+.note {
+  margin: -8px 0 18px;
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: .95rem;
+}
+
+.wrong-box {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.wrong-box h3 { font-size: 1rem; margin-bottom: 6px; }
+
+.wrong-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wrong-box li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: .92rem;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.wrong-box li:first-child { border-top: 0; }
+
+.wrong-box .w-id {
+  flex: none;
+  color: var(--bad);
+  font-weight: 600;
+  font-size: .85rem;
+}
+
+.wrong-box .w-q {
+  direction: ltr;
+  text-align: left;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 520px) {
+  .app { padding: 16px 12px 48px; }
+  .card { padding: 18px 14px; }
+  .actions .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Matching mode (وضع التوصيل) ---------- */
+.match-start { margin-top: 28px; }
+.match-intro { margin: 4px 4px 8px; color: var(--ink-soft); font-size: .95rem; }
+.match-start .btn { margin-top: 12px; }
+
+.m-scorebar {
+  display: flex; flex-wrap: wrap; gap: 8px 20px;
+  margin-bottom: 12px; padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); color: var(--ink-soft); font-size: .95rem;
+}
+.m-scorebar b { color: var(--ink); font-family: var(--mono); }
+
+.m-status {
+  position: sticky; top: 0; z-index: 5;
+  margin-bottom: 14px; padding: 10px 14px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-inline-start: 5px solid var(--line);
+  border-radius: 10px; font-weight: 600;
+}
+.m-status.info { border-inline-start-color: var(--accent); background: var(--accent-soft); }
+.m-status.ok   { border-inline-start-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.m-status.bad  { border-inline-start-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+.m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.m-col-title {
+  margin-bottom: 8px; color: var(--ink-soft);
+  font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+}
+.m-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.m-item {
+  display: flex; gap: 10px; align-items: flex-start; width: 100%;
+  padding: 10px 12px; background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 10px;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.m-item:hover:not(:disabled) { border-color: var(--accent); }
+.m-item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.m-item .key {
+  flex: none; min-width: 30px; height: 30px; padding: 0 6px;
+  display: grid; place-items: center; border-radius: 8px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  font-family: var(--mono); font-weight: 500; font-size: .9rem;
+}
+.m-item .txt { flex: 1; padding-top: 2px; font-size: .9rem; line-height: 1.55; overflow-wrap: anywhere; }
+.m-a .txt { font-family: var(--mono); font-size: .85rem; }
+.m-item .badge { flex: none; align-self: center; font-size: .85rem; font-weight: 700; color: var(--ok); }
+.m-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+.m-item.selected .key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.m-item.done { border-color: var(--ok); background: var(--ok-soft); cursor: default; }
+.m-item.done .key { background: var(--ok); border-color: var(--ok); color: #fff; }
+.m-a.done { opacity: .55; }
+.m-item.flash-bad { border-color: var(--bad); background: var(--bad-soft); }
+.m-item.flash-bad .key { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+.m-actions { margin-top: 24px; }
+
+@media (max-width: 640px) {
+  .m-grid { grid-template-columns: 1fr; }
+}
