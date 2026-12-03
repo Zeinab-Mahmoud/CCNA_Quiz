@@ -40,6 +40,17 @@
       </label>
 
       <button id="btn-start" class="btn primary">ابدأ الكويز</button>
+
+      <!-- ===== وضع التوصيل (Short Answer) ===== -->
+      <fieldset class="group match-start">
+        <legend>وضع جديد: توصيل الشورت أنسر</legend>
+        <p class="match-intro">الأسئلة متنمرة والإجابات متلخبطة بحروف. اختاري رقم السؤال وبعدين حرف الإجابة اللي تفتكريها، وهتعرفي صح ولا غلط على طول.</p>
+        <label class="choice"><input type="radio" name="m-chapter" value="1" checked>
+          <span>الفصل الأول: IP Routing &amp; RIP <b>(16)</b></span></label>
+        <label class="choice"><input type="radio" name="m-chapter" value="2">
+          <span>الفصل الثاني: EIGRP &amp; OSPF <b>(10)</b></span></label>
+        <button id="btn-match-start" class="btn primary">ابدأ وضع التوصيل</button>
+      </fieldset>
     </section>
 
     <!-- ========== شاشة الأسئلة ========== -->
@@ -100,9 +111,44 @@
       </div>
     </section>
 
+    <!-- ========== شاشة التوصيل ========== -->
+    <section id="screen-match" class="screen" hidden>
+      <div class="topbar">
+        <span id="m-title" class="mode-label"></span>
+        <span id="m-progress" class="progress-text"></span>
+      </div>
+      <div class="m-scorebar">
+        <span>الاسكور: <b id="m-correct">0</b> صح</span>
+        <span>المحاولات: <b id="m-attempts">0</b></span>
+        <span>الغلط: <b id="m-wrong">0</b></span>
+      </div>
+
+      <div id="m-status" class="m-status" role="status" aria-live="polite">اختاري رقم سؤال من القايمة.</div>
+
+      <div class="m-grid" dir="ltr">
+        <div>
+          <h3 class="m-col-title">Questions</h3>
+          <ul id="m-questions" class="m-list"></ul>
+        </div>
+        <div>
+          <h3 class="m-col-title">Answers</h3>
+          <ul id="m-answers" class="m-list"></ul>
+        </div>
+      </div>
+
+      <div id="m-done" class="note" hidden></div>
+
+      <div class="actions m-actions">
+        <button id="m-restart" class="btn primary">إعادة من الأول (ترتيب جديد)</button>
+        <button id="m-home" class="btn ghost">الرئيسية</button>
+      </div>
+    </section>
+
   </main>
 
   <script src="questions.js"></script>
+  <script src="matching-data.js"></script>
+  <script src="matching.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
